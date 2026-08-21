@@ -26,11 +26,13 @@ ENV/
 *.log
 
 # Project data and generated outputs
-/data/
 /outputs/
+*/influence.db-shm
+*/influence.db-wal
 
 # Editor and OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+.account_map.json
