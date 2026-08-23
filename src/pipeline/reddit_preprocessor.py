@@ -1,18 +1,19 @@
-# src/reddit_preprocessor.py
+# src/pipeline/reddit_preprocessor.py
 # Computes behavioral features for Reddit accounts from raw posts/comments
 # Run this AFTER collector.py has collected data into db.py's schema
 
 import numpy as np
 from datetime import datetime, timezone
 from collections import defaultdict
-
-try:
-    from src.db import get_conn
-except ModuleNotFoundError:
-    from db import get_conn
-
 import logging
-logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
+
+from src.db import get_conn
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+
 logger = logging.getLogger(__name__)
 
 
