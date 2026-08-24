@@ -83,12 +83,15 @@ COSINE_THRESHOLD = float(
 )
 
 
-WEIGHTS = {
-    "anomaly": 0.40,
-    "coordination": 0.40,
-    "duplication": 0.10,
+COMPOSITE_WEIGHTS = {
+    "anomaly": 0.30,
+    "coordination": 0.25,
+    "temporal": 0.20,
+    "duplication": 0.15,
     "network": 0.10,
 }
+
+WEIGHTS = COMPOSITE_WEIGHTS
 
 
 TIERS = {
@@ -110,9 +113,10 @@ def ensure_directories():
 
 
 def validate_config():
-    if abs(sum(WEIGHTS.values()) - 1.0) > 1e-9:
+    weights = WEIGHTS
+    if abs(sum(weights.values()) - 1.0) > 1e-9:
         raise ValueError(
-            f"Influence Score weights must sum to 1.0: {WEIGHTS}"
+            f"Influence Score weights must sum to 1.0: {weights}"
         )
 
     if not 0 < ISOLATION_FOREST["contamination"] <= 0.5:

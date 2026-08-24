@@ -723,7 +723,7 @@ def render_investigate(df):
     if scored.empty or edges.empty:
         st.info("Network data not available yet.")
     else:
-        top_n = st.slider("Accounts to display", 15, 120, 50, 5)
+        top_n = st.slider("Accounts to display", 15, 200, 50, 5)
         top = scored.sort_values("influence_score", ascending=False).head(top_n)
         ids = set(top["account_id"])
         e = edges[edges["source_account_id"].isin(ids) & edges["target_account_id"].isin(ids)].copy()
