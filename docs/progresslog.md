@@ -257,12 +257,10 @@ account pairs → composite score), with in-line reasoning for why
 **Status: ✅ Written — was "Not started" as of the previous update**
 
 ### 8.1 — 📁 `src/coordinated_influence_detector/`
-**`dashboard.py`** (~48KB) — Streamlit app, "InfluenceWatch Nepal," 9
-tabs: **Overview, Isolation Forest, HDBSCAN, Cosine Similarity,
-NetworkX, Coordination Evidence, Investigate, Cresci Benchmark, Data
-Coverage**. Reads weights/tiers directly from `composite_score.py` and
-`config.py` rather than hardcoding its own copies. Every number is read
-from the live database or a saved benchmark output file by design.
+**`dashboard.py`** — Streamlit interface for the **Coordinated Influence
+Detector**, organized into five sidebar sections with nested detector and
+benchmark views. It reads analysis results from PostgreSQL, collection
+targets from `config.py`, and benchmark metrics from saved output files.
 
 **Run command:** `streamlit run src/coordinated_influence_detector/dashboard.py`, intended after
 `python -m coordinated_influence_detector.run_pipeline` has populated the scoring tables.

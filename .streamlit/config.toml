@@ -1,4 +1,4 @@
-# Streamlit configuration for the InfluenceWatch Nepal dashboard.
+# Streamlit theme configuration for the Coordinated Influence Detector dashboard.
 #
 # dashboard.py hand-styles its own cards in CSS and sets Plotly's default
 # template to "plotly_dark", but neither of those reaches the chrome that

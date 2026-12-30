@@ -1,4 +1,4 @@
-# Algorithmic Influence Detection System
+# Coordinated Influence Detector
 
 **Detection of Coordinated Influence Amplification on Social Media Using Behavioural, Content and Network Analysis**
 
@@ -7,7 +7,8 @@
 ![HDBSCAN](https://img.shields.io/badge/HDBSCAN-0.8.44-4B8BBE)
 ![NetworkX](https://img.shields.io/badge/NetworkX-3.6.1-2C5F8A)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.62-FF4B4B?logo=streamlit&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
 ![Status](https://img.shields.io/badge/status-research%20prototype-blue)
 
 > An end-to-end research system that identifies **coordinated influence amplification** — networks of
@@ -55,15 +56,15 @@ label, and requires *converging independent evidence* before elevating an accoun
 
 | Capability | Implementation |
 |---|---|
-| Collects Reddit posts, comments and account metadata | `src/collector.py` via the Apify platform |
+| Collects Reddit posts, comments and account metadata | `src/coordinated_influence_detector/collector.py` via the Apify platform |
 | Pseudonymises every account at ingestion time | SHA-256 digest, truncated; raw usernames never enter the database |
-| Derives 15 behavioural features per account | `src/pipeline/reddit_preprocessor.py` |
-| Runs five independent detection signals | `src/models/` |
-| Fuses pairwise evidence with a convergence rule | `src/models/build_account_pairs.py` |
-| Computes a coverage-calibrated composite score | `src/pipeline/composite_score.py` |
-| Detects coordinated communities on the evidence graph | `src/models/community_detection.py` |
-| Validates the approach against a labelled benchmark | `src/benchmarks/cresci/` (Cresci-2017) |
-| Presents findings and per-account evidence | `src/dashboard.py` (Streamlit, 9 tabs) |
+| Derives 15 behavioural features per account | `src/coordinated_influence_detector/pipeline/reddit_preprocessor.py` |
+| Runs five independent detection signals | `src/coordinated_influence_detector/models/` |
+| Fuses pairwise evidence with a convergence rule | `src/coordinated_influence_detector/models/build_account_pairs.py` |
+| Computes a coverage-calibrated composite score | `src/coordinated_influence_detector/pipeline/composite_score.py` |
+| Detects coordinated communities on the evidence graph | `src/coordinated_influence_detector/models/community_detection.py` |
+| Validates the approach against a labelled benchmark | `src/coordinated_influence_detector/benchmarks/cresci/` (Cresci-2017) |
+| Presents findings and per-account evidence | `src/coordinated_influence_detector/dashboard.py` (Streamlit, five sections with nested signal/benchmark views) |
 
 ### 1.3 Study Domain
 
@@ -95,12 +96,12 @@ statement, and the vocabulary is deliberately hedged (`weak_support`, `supported
 ```mermaid
 flowchart TD
     subgraph ACQ["Acquisition"]
-        A1["Reddit via Apify actors"] --> A2["src/collector.py<br/>pseudonymise, enrich, deduplicate"]
+        A1["Reddit via Apify actors"] --> A2["src/coordinated_influence_detector/collector.py<br/>pseudonymise, enrich, deduplicate"]
     end
 
-    A2 --> DB[("SQLite influence.db<br/>posts, comments, accounts,<br/>account_activity")]
+    A2 --> DB[("PostgreSQL<br/>posts, comments, accounts,<br/>account_activity")]
 
-    DB --> FE["src/pipeline/reddit_preprocessor.py<br/>15 behavioural features"]
+    DB --> FE["src/coordinated_influence_detector/pipeline/reddit_preprocessor.py<br/>15 behavioural features"]
 
     subgraph SIG["Detection Signals"]
         S1["Isolation Forest<br/>anomaly_score"]
@@ -126,26 +127,26 @@ flowchart TD
 
     PAIR --> COMM["community_detection.py<br/>Louvain communities"]
 
-    COMP --> UI["src/dashboard.py<br/>Streamlit, 9 tabs"]
+    COMP --> UI["src/coordinated_influence_detector/dashboard.py<br/>Streamlit analyst dashboard"]
     COMM --> UI
 
-    BM["src/benchmarks/cresci/<br/>Cresci-2017 validation"] -.-> UI
+    BM["src/coordinated_influence_detector/benchmarks/cresci/<br/>Cresci-2017 validation"] -.-> UI
 ```
 
 ### 2.1 Layer Responsibilities
 
 | Layer | Modules | Responsibility |
 |---|---|---|
-| Configuration | `src/config.py` | Single source of paths, model parameters, collection targets; fail-fast validation |
-| Persistence | `src/db.py` | 17-table schema, indexes, additive schema migration, WAL connection tuning |
-| Acquisition | `src/collector.py`, `src/utils/` | Apify orchestration, pseudonymisation, enrichment, deduplication |
-| Feature engineering | `src/pipeline/reddit_preprocessor.py` | Behavioural feature vector per account |
-| Detection | `src/models/` | Five independent signals, evidence fusion, community detection |
-| Scoring | `src/pipeline/composite_score.py` | Coverage-calibrated composite score and classification vocabulary |
-| Orchestration | `src/run_pipeline.py` | Nine-step dependency-ordered execution |
-| Presentation | `src/dashboard.py` | Streamlit analyst interface |
-| Validation | `src/benchmarks/` | Cresci-2017 supervised benchmark and ablation studies |
-| Diagnostics | `src/tools/` | Preflight checks, distribution audits, per-account explainability |
+| Configuration | `src/coordinated_influence_detector/config.py` | Single source of paths, model parameters, collection targets; fail-fast validation |
+| Persistence | `src/coordinated_influence_detector/db.py` | PostgreSQL schema, indexes, additive schema migration and connection adapter |
+| Acquisition | `src/coordinated_influence_detector/collector.py`, `src/coordinated_influence_detector/utils/` | Apify orchestration, pseudonymisation, enrichment, deduplication |
+| Feature engineering | `src/coordinated_influence_detector/pipeline/reddit_preprocessor.py` | Behavioural feature vector per account |
+| Detection | `src/coordinated_influence_detector/models/` | Five independent signals, evidence fusion, community detection |
+| Scoring | `src/coordinated_influence_detector/pipeline/composite_score.py` | Coverage-calibrated composite score and classification vocabulary |
+| Orchestration | `src/coordinated_influence_detector/run_pipeline.py` | Nine-step dependency-ordered execution |
+| Presentation | `src/coordinated_influence_detector/dashboard.py` | Streamlit analyst interface |
+| Validation | `src/coordinated_influence_detector/benchmarks/` | Cresci-2017 supervised benchmark and ablation studies |
+| Diagnostics | `src/coordinated_influence_detector/tools/` | Preflight checks, distribution audits, per-account explainability |
 
 ---
 
@@ -153,7 +154,7 @@ flowchart TD
 
 ### 3.1 Behavioural Feature Extraction
 
-`src/pipeline/reddit_preprocessor.py` computes 15 features per account into the `features` table.
+`src/coordinated_influence_detector/pipeline/reddit_preprocessor.py` computes 15 features per account into the `features` table.
 
 <details>
 <summary><b>Full feature list</b></summary>
@@ -213,7 +214,7 @@ subreddit: either repeated similarity ≥ 0.85 across ≥ 2 occurrences, or a si
 
 ### 3.3 Pairwise Evidence Fusion
 
-`src/models/build_account_pairs.py` combines content, temporal and network evidence for each account pair.
+`src/coordinated_influence_detector/models/build_account_pairs.py` combines content, temporal and network evidence for each account pair.
 Rather than averaging, it applies a **convergence rule**: independent evidence sources that agree are
 rewarded, and single-source evidence is discounted according to how much weight that source can bear
 alone.
@@ -236,7 +237,7 @@ audit.
 
 ### 3.4 Composite Influence Score
 
-`src/pipeline/composite_score.py` produces the final per-account score from five signals:
+`src/coordinated_influence_detector/pipeline/composite_score.py` produces the final per-account score from five signals:
 
 | Signal | Weight |
 |---|---|
@@ -338,64 +339,41 @@ exercise.
 ```
 coordinated-influence-detector/
 ├── src/
-│   ├── config.py                       # Central configuration and fail-fast validation
-│   ├── db.py                           # 17-table schema, indexes, additive migration, WAL tuning
-│   ├── collector.py                    # Reddit acquisition via Apify (6 collection modes)
-│   ├── run_pipeline.py                 # Nine-step dependency-ordered orchestrator
-│   ├── dashboard.py                    # Streamlit analyst interface (9 tabs)
-│   │
-│   ├── pipeline/
-│   │   ├── reddit_preprocessor.py      # 15 behavioural features
-│   │   └── composite_score.py          # Coverage-calibrated Influence Score
-│   │
-│   ├── models/
-│   │   ├── reddit_isolation_forest.py  # Signal 1 — behavioural anomaly
-│   │   ├── reddit_hdbscan.py           # Signal 2 — behavioural clustering
-│   │   ├── reddit_cosine_similarity.py # Signal 3 — content duplication
-│   │   ├── reddit_content_coordination.py # Signal 3 (strict two-tier variant)
-│   │   ├── reddit_temporal_coordination.py # Signal 4 — repeated-burst synchronisation
-│   │   ├── reddit_networkx.py          # Signal 5 — PageRank centrality
-│   │   ├── build_account_pairs.py      # Pairwise evidence fusion
-│   │   ├── community_detection.py      # Louvain on the evidence graph
-│   │   ├── community_validator.py      # Community evidence classification (read-only)
-│   │   ├── content_diagnostics.py      # Threshold support diagnostics
-│   │   ├── content_threshold_sweep.py
-│   │   ├── content_candidate_inspector.py
-│   │   ├── inspect_account.py          # Single-account CLI dump
-│   │   ├── isolationforest.py          # Legacy benchmark-facing Isolation Forest
-│   │   └── update_coordination_evidence.py # Standalone pair-only diagnostic (see note below)
-│   │
-│   ├── benchmarks/
-│   │   ├── cresci/                     # Active Cresci-2017 package
-│   │   │   ├── database.py             # Build cresci-2017.db from raw CSVs
-│   │   │   ├── split.py                # 70/15/15 stratified split with leakage checks
-│   │   │   ├── features.py             # 35 base features
-│   │   │   ├── temporal.py             # 7 temporal coordination features
-│   │   │   ├── final_features.py       # Joined final feature table
-│   │   │   ├── train.py                # RandomForest training and test evaluation
-│   │   │   ├── category_evaluation.py  # Per-bot-category breakdown
-│   │   │   ├── ablation.py             # Feature ablation study
-│   │   │   └── isolation_forest_evaluation.py
-│   │   └── legacy/                     # Superseded loaders and evaluators, retained for provenance
-│   │
-│   ├── tools/                          # Diagnostics and QA (see §7.4)
-│   └── utils/anonymization.py          # Reusable pseudonymisation helpers
-│
-├── scripts/run_cresci.py               # Benchmark orchestrator
-├── tests/                              # Unit tests
-├── data/influence.db                   # Committed analysis database (see §8, §10)
-├── requirements.txt                    # Full pipeline dependencies
-├── src/requirements.txt                # Dashboard-only dependencies (deployment)
-├── .streamlit/config.toml              # Dashboard theme
-├── .env.example                        # Required environment variables
-└── progresslog.md                      # Phase-by-phase development record
+│   └── coordinated_influence_detector/
+│       ├── api.py                       # Read-only FastAPI score and health endpoints
+│       ├── collector.py                 # Reddit acquisition via Apify
+│       ├── config.py                    # Central configuration
+│       ├── dashboard.py                 # Streamlit analyst interface
+│       ├── db.py                        # PostgreSQL schema and connection adapter
+│       ├── run_pipeline.py              # Analysis pipeline orchestrator
+│       ├── benchmarks/
+│       │   ├── cresci/                  # Active Cresci-2017 benchmark
+│       │   └── legacy/                  # Retained historical benchmark modules
+│       ├── models/                      # Detection signals and coordination analysis
+│       ├── pipeline/                    # Feature engineering and composite scoring
+│       ├── tools/                       # Import, diagnostics and maintenance commands
+│       └── utils/                       # Shared utilities
+├── docs/
+│   └── progresslog.md                   # Development history
+├── scripts/
+│   └── run_cresci.py                    # Benchmark orchestrator
+├── tests/                               # Unit and integration tests
+├── data/influence.db                    # Legacy SQLite import source (see §8, §10)
+├── requirements.txt                     # Full pipeline dependencies
+├── requirements-dashboard.txt           # Dashboard-only dependencies
+├── requirements-dev.txt                 # Test dependencies
+├── pyproject.toml                       # Package metadata and build configuration
+├── Dockerfile                           # Container image for API and dashboard
+├── compose.yaml                         # PostgreSQL, schema init, API and dashboard
+├── .streamlit/config.toml               # Dashboard theme
+└── .env.example                          # Environment variable template
 ```
 
 > **Note on `update_coordination_evidence.py`.** This module is deliberately excluded from
 > `run_pipeline.py`. It recomputes `evidence_status` / `assessment` from `account_pairs` alone, without
 > visibility into the content and temporal evidence in `coordination_events`, and was confirmed on real
 > data to disagree with `composite_score.py` depending purely on execution order. It is retained as a
-> manual, standalone diagnostic. The reasoning is documented inline in `src/run_pipeline.py`.
+> manual, standalone diagnostic. The reasoning is documented inline in `src/coordinated_influence_detector/run_pipeline.py`.
 
 ---
 
@@ -405,7 +383,8 @@ coordinated-influence-detector/
 
 | Requirement | Notes |
 |---|---|
-| Python 3.13 | The dashboard dependency set is pinned against Python 3.13.11 |
+| Python 3.12+ | Docker uses Python 3.12; the dashboard-only dependency pins were verified on Python 3.13 |
+| PostgreSQL 16 | Required for the live Reddit analysis database |
 | Git | — |
 | Apify account and API token | Required only for data collection, not for analysis or the dashboard |
 | Cresci-2017 dataset | Required only to reproduce the benchmark; obtained from the dataset authors |
@@ -413,44 +392,50 @@ coordinated-influence-detector/
 ### 6.2 Setup
 
 ```bash
-git clone https://github.com/Blopinpg1/coordinated-influence-detector.git
-cd coordinated-influence-detector
+git clone https://github.com/awecodes24/Algorithmic-Influence-Detection-System.git
+cd Algorithmic-Influence-Detection-System
 
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
 pip install -r requirements.txt
-```
-
-### 6.3 Environment Variables
-
-Copy the template and provide an Apify token:
-
-```bash
+pip install -e .
 cp .env.example .env
 ```
 
-```ini
-APIFY_API_TOKEN=your_apify_api_token_here
+Edit `.env` and set a private PostgreSQL password in both `POSTGRES_PASSWORD` and
+`DATABASE_URL`. Start PostgreSQL locally or use the Compose deployment in [§13](#13-deployment).
+
+Initialize the schema, and optionally import the committed legacy SQLite corpus:
+
+```bash
+python -m coordinated_influence_detector.db
+python -m coordinated_influence_detector.tools.import_sqlite_database data/influence.db
 ```
+
+The import is safe to repeat: existing PostgreSQL records are preserved and conflicting rows are skipped.
+
+### 6.3 Environment Variables
 
 | Variable | Required for | Purpose |
 |---|---|---|
+| `DATABASE_URL` | Application | PostgreSQL connection string, e.g. `postgresql://influence:password@localhost:5434/influence` |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Compose | PostgreSQL container database and credentials |
+| `POSTGRES_PORT`, `API_PORT`, `DASHBOARD_PORT` | Compose, optional | Host ports (defaults: `5434`, `8001`, `8502`) |
 | `APIFY_API_TOKEN` | Data collection | Authenticates Apify actor runs |
 | `ACCOUNT_MAP_PATH` | Optional | Overrides the location of the local, git-ignored username map |
 
-`.env` is git-ignored. The token is only read when an actor is actually invoked, so analysis-only and
-`--backfill` workflows run without it.
+`.env` is git-ignored. Collection requires the Apify token; analysis and serving already-collected data
+do not.
 
 ### 6.4 Verify the Installation
 
 ```bash
-python -m src.tools.verify_setup
+python -m coordinated_influence_detector.tools.verify_setup
 ```
 
-This preflight check reports the resolved project and database paths, validates the scoring weights,
-confirms that all eight required third-party packages import, initialises the database schema, and lists
-every table. It exits non-zero with a list of missing packages, or prints `Phase 0 setup check: PASS`.
+This preflight check validates configuration and required packages and initializes the PostgreSQL schema.
+It exits non-zero if setup fails.
 
 ---
 
@@ -458,27 +443,27 @@ every table. It exits non-zero with a list of missing packages, or prints `Phase
 
 ### 7.1 Data Collection
 
-All modules are executed from the repository root using `python -m`, since they rely on absolute `src.`
+All modules are executed from the repository root using `python -m`, since they rely on absolute `coordinated_influence_detector.`
 imports.
 
 ```bash
 # Rank and print candidate accounts for review — no API calls, no cost
-python -m src.collector --mode candidates
+python -m coordinated_influence_detector.collector --mode candidates
 
 # Recent submissions and comments from the configured subreddits
-python -m src.collector --mode recent --recent-posts 200 --recent-comments 20
+python -m coordinated_influence_detector.collector --mode recent --recent-posts 200 --recent-comments 20
 
 # Historical keyword search within a date range
-python -m src.collector --mode historical \
+python -m coordinated_influence_detector.collector --mode historical \
     --subreddit Nepal --keyword election \
     --start-date 2025-09-01 --end-date 2025-09-30 \
     --max-historical-jobs 5
 
 # Deep per-account history for auto-selected candidates
-python -m src.collector --mode accounts --account-limit 10 --account-posts 50
+python -m coordinated_influence_detector.collector --mode accounts --account-limit 10 --account-posts 50
 
 # Recompute topic, language and sentiment from stored text — no API calls
-python -m src.collector --backfill
+python -m coordinated_influence_detector.collector --backfill
 ```
 
 **Collection modes**
@@ -534,22 +519,22 @@ and writes commit every 500 rows.
 Run the full pipeline in dependency order:
 
 ```bash
-python -m src.run_pipeline
+python -m coordinated_influence_detector.run_pipeline
 ```
 
 The nine steps, in the order enforced by the orchestrator:
 
 | Step | Module | Writes |
 |---|---|---|
-| 1 | `src.pipeline.reddit_preprocessor` | `features` |
-| 2 | `src.models.reddit_isolation_forest` | `scores.anomaly_score` |
-| 3 | `src.models.reddit_hdbscan` | `scores.coord_score`, `scores.cluster_id` |
-| 4 | `src.models.reddit_cosine_similarity` | `content_similarity`, `scores.dup_score`, `coordination_events` |
-| 5 | `src.models.reddit_content_coordination` | `content_similarity` |
-| 6 | `src.models.reddit_temporal_coordination` | `temporal_similarity`, `coordination_events`, `scores.temporal_score` |
-| 7 | `src.models.reddit_networkx` | `edges`, `communities.pagerank`, `scores.network_score*` |
-| 8 | `src.models.build_account_pairs` | `account_pairs` |
-| 9 | `src.pipeline.composite_score` | `scores.influence_score`, `tier`, `evidence_status`, `confidence_level`, `assessment` |
+| 1 | `coordinated_influence_detector.pipeline.reddit_preprocessor` | `features` |
+| 2 | `coordinated_influence_detector.models.reddit_isolation_forest` | `scores.anomaly_score` |
+| 3 | `coordinated_influence_detector.models.reddit_hdbscan` | `scores.coord_score`, `scores.cluster_id` |
+| 4 | `coordinated_influence_detector.models.reddit_cosine_similarity` | `content_similarity`, `scores.dup_score`, `coordination_events` |
+| 5 | `coordinated_influence_detector.models.reddit_content_coordination` | `content_similarity` |
+| 6 | `coordinated_influence_detector.models.reddit_temporal_coordination` | `temporal_similarity`, `coordination_events`, `scores.temporal_score` |
+| 7 | `coordinated_influence_detector.models.reddit_networkx` | `edges`, `communities.pagerank`, `scores.network_score*` |
+| 8 | `coordinated_influence_detector.models.build_account_pairs` | `account_pairs` |
+| 9 | `coordinated_influence_detector.pipeline.composite_score` | `scores.influence_score`, `tier`, `evidence_status`, `confidence_level`, `assessment` |
 
 Steps 8 and 9 have hard ordering requirements: evidence fusion must follow all three pairwise evidence
 producers, and the composite score must run last because it is the only component that observes content,
@@ -558,23 +543,23 @@ temporal and pair evidence together.
 Community detection is **not** part of the automated pipeline and is run separately:
 
 ```bash
-python -m src.models.community_detection
-python -m src.models.community_validator
+python -m coordinated_influence_detector.models.community_detection
+python -m coordinated_influence_detector.models.community_validator
 ```
 
 Individual steps can also be run on their own, for example:
 
 ```bash
-python -m src.models.reddit_hdbscan
+python -m coordinated_influence_detector.models.reddit_hdbscan
 ```
 
 None of the model or pipeline modules take command-line arguments; their behaviour is controlled through
-`src/config.py` and module-level constants.
+`src/coordinated_influence_detector/config.py` and module-level constants.
 
 ### 7.3 Dashboard
 
 ```bash
-streamlit run src/dashboard.py
+streamlit run src/coordinated_influence_detector/dashboard.py
 ```
 
 The dashboard reads live values from the database and from saved benchmark output files — no figures are
@@ -595,18 +580,31 @@ cannot drift from the pipeline.
 
 Run the analysis pipeline before the dashboard, so the scoring tables are populated.
 
+### API
+
+The read-only FastAPI service exposes a database health check and explainable per-account scores:
+
+```bash
+curl http://localhost:8001/health
+curl http://localhost:8001/api/v1/accounts/account-hash/score
+```
+
+Replace `account-hash` with a pseudonymized account ID from the database.
+The interactive OpenAPI documentation is available at `http://localhost:8001/docs`. A missing account
+score returns HTTP 404; an unavailable PostgreSQL database makes `/health` return HTTP 503.
+
 ### 7.4 Diagnostics and Explainability
 
 | Command | Purpose |
 |---|---|
-| `python -m src.tools.verify_setup` | Preflight environment, dependency and schema check |
-| `python -m src.tools.score_diagnostics` | Score and signal distributions, coverage, tier/assessment crosstabs, four consistency checks (read-only) |
-| `python -m src.tools.pair_diagnostics` | Pair-level evidence distributions, coordination types, strongest pairs, most-connected accounts (read-only) |
-| `python -m src.tools.evidence_inspector <ACCOUNT_ID>` | Full explainability report for one account: every signal, all supporting evidence, recent content, and interpretation caveats |
-| `python -m src.models.inspect_account` | Alternative single-account CLI dump |
-| `python -m src.models.content_diagnostics` | Verify that `COSINE_THRESHOLD` is actually supported by the dataset |
-| `python -m src.models.content_threshold_sweep` | Threshold sensitivity sweep |
-| `python -m src.tools.checkschema` / `debug_check` | Schema and database-path introspection |
+| `python -m coordinated_influence_detector.tools.verify_setup` | Preflight environment, dependency and schema check |
+| `python -m coordinated_influence_detector.tools.score_diagnostics` | Score and signal distributions, coverage, tier/assessment crosstabs, four consistency checks (read-only) |
+| `python -m coordinated_influence_detector.tools.pair_diagnostics` | Pair-level evidence distributions, coordination types, strongest pairs, most-connected accounts (read-only) |
+| `python -m coordinated_influence_detector.tools.evidence_inspector <ACCOUNT_ID>` | Full explainability report for one account: every signal, all supporting evidence, recent content, and interpretation caveats |
+| `python -m coordinated_influence_detector.models.inspect_account` | Alternative single-account CLI dump |
+| `python -m coordinated_influence_detector.models.content_diagnostics` | Verify that `COSINE_THRESHOLD` is actually supported by the dataset |
+| `python -m coordinated_influence_detector.models.content_threshold_sweep` | Threshold sensitivity sweep |
+| `python -m coordinated_influence_detector.tools.checkschema` / `debug_check` | Schema and database-path introspection |
 
 The evidence inspector is the intended answer to "why did this account receive this score" — a
 requirement for any system whose output could affect how a real account is perceived.
@@ -617,7 +615,7 @@ Build the benchmark database from the raw Cresci-2017 release, then run the orch
 
 ```bash
 # One-time: build data/benchmarks/cresci-2017.db from the raw dataset
-python -m src.benchmarks.cresci.database --dataset /path/to/cresci-2017
+python -m coordinated_influence_detector.benchmarks.cresci.database --dataset /path/to/cresci-2017
 
 # Split, features, temporal features, final table, train, per-category evaluation
 python scripts/run_cresci.py
@@ -631,35 +629,27 @@ recorded result; pass `--overwrite` to the module directly to retrain deliberate
 Supporting analyses are run separately:
 
 ```bash
-python -m src.benchmarks.cresci.ablation
-python -m src.benchmarks.cresci.isolation_forest_evaluation
+python -m coordinated_influence_detector.benchmarks.cresci.ablation
+python -m coordinated_influence_detector.benchmarks.cresci.isolation_forest_evaluation
 ```
 
 The benchmark expects the standard Cresci-2017 layout, in which each source group is a directory
 (`genuine_accounts.csv/`, `social_spambots_1.csv/`, …) containing `users.csv` and `tweets.csv`. The loader
 searches recursively, so the nested variants of the official release are handled.
 
-### 7.6 Merging Independently Collected Databases
+### 7.6 Legacy database import and reset
 
-Team members can collect in parallel and merge afterwards. Because account identifiers are deterministic
-hashes, the same account resolves to the same identifier across every collector's database.
+Import the existing SQLite corpus into the configured PostgreSQL database:
 
 ```bash
-python -m src.tools.merge_databases master.db teammate_a.db teammate_b.db
+python -m coordinated_influence_detector.tools.import_sqlite_database data/influence.db
 ```
 
-Only raw tables are merged (`accounts`, `posts`, `comments`, `dataset_metadata`); `account_activity` and
-account totals are rebuilt, and all derived tables are cleared so that every score is recomputed from the
-merged corpus rather than being carried over inconsistently. Re-run `python -m src.run_pipeline`
-afterwards.
-
-> Merges are positional `INSERT ... SELECT` operations, so all source databases must be on the same
-> schema version. Run `python -m src.tools.verify_setup` on each before merging.
-
-To rebuild from scratch:
+To clear all PostgreSQL analysis records, use the explicit confirmation flag. This operation is
+irreversible:
 
 ```bash
-python -m src.tools.reset_db      # deletes the database file at the configured path
+python -m coordinated_influence_detector.tools.reset_db --confirm
 ```
 
 ---
@@ -668,7 +658,8 @@ python -m src.tools.reset_db      # deletes the database file at the configured 
 
 ### 8.1 Current Corpus
 
-The committed `data/influence.db` snapshot contains:
+The committed `data/influence.db` file is a legacy SQLite corpus retained as an import source. Its current
+snapshot contains:
 
 | Table | Rows | Table | Rows |
 |---|---|---|---|
@@ -679,9 +670,9 @@ The committed `data/influence.db` snapshot contains:
 | `features` | 3,111 | `content_similarity` | 1 |
 | `scores` | 3,145 | `dataset_metadata` | 283 |
 
-This is below the 5,000-post / 1,000-account acceptance minimum for posts and above it for accounts;
-collection is the phase still in progress. The single `content_similarity` row is consistent with the
-open item described in [§11](#11-known-limitations-and-open-items).
+It contains 3,360 posts and 3,145 accounts, so it does not meet the project's 5,000-post collection
+minimum. Treat these as corpus counts, not as completed evaluation metrics. The single
+`content_similarity` row is consistent with the open item described in [§11](#11-known-limitations-and-open-items).
 
 ### 8.2 Schema
 
@@ -712,25 +703,25 @@ Approximately 30 indexes are created alongside these tables.
 
 </details>
 
-**Schema migration.** `CREATE TABLE IF NOT EXISTS` never alters an existing table, so `_migrate_schema()`
-inspects `PRAGMA table_info` for each evolving table and idempotently adds any missing column, logging
-`[DB MIGRATION] Adding <table>.<column>`. Existing databases therefore evolve in place as new signals are
-added, instead of requiring a manual rebuild. The mechanism is additive only — it does not drop, rename,
-retype or backfill.
+**PostgreSQL schema migration.** `coordinated_influence_detector.db` initializes the PostgreSQL tables and applies additive,
+idempotent migrations using PostgreSQL's `information_schema`. Existing data is preserved; migrations
+do not drop or rename columns.
 
-**Connection tuning.** `get_conn()` enables `foreign_keys`, `journal_mode=WAL`, `synchronous=NORMAL` and a
-60-second `busy_timeout`, which is what allows the dashboard to read while a collection run writes.
+**Legacy SQLite database.** `data/influence.db` is not the live application database. Use the importer in
+[§7.6](#76-legacy-database-import-and-reset) to copy its compatible tables into PostgreSQL. Cresci-2017
+benchmark databases remain SQLite and are independent of the Reddit analysis store.
 
 ---
 
 ## 9. Configuration Reference
 
-All tunable parameters live in `src/config.py`, and `ensure_runtime_ready()` validates them before any
+All tunable parameters live in `src/coordinated_influence_detector/config.py`, and `ensure_runtime_ready()` validates them before any
 work begins — scoring weights must sum to 1.0, Isolation Forest contamination must lie in `(0, 0.5]`,
 HDBSCAN parameters must be structurally valid, and the cosine threshold must lie in `(0, 1]`.
 
 | Setting | Default | Environment override |
 |---|---|---|
+| PostgreSQL connection | — | `DATABASE_URL` or standard `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` |
 | `DATA_DIR` | `./data` | `DATA_DIR` |
 | `OUTPUTS` | `./outputs` | `OUTPUTS_DIR` |
 | `BENCHMARK_DB_PATH` | `./data/benchmark.db` | `BENCHMARK_DB_PATH` |
@@ -747,9 +738,10 @@ Two dependency files are maintained deliberately:
 | File | Scope |
 |---|---|
 | `requirements.txt` | Full pipeline: collection, analysis and benchmarks. Source of truth for local work. |
-| `src/requirements.txt` | Dashboard only, hard-pinned. Streamlit Community Cloud resolves the entry point's directory first, so this file governs the deploy and avoids building pipeline-only native dependencies the dashboard never imports. |
+| `requirements-dashboard.txt` | Dashboard-only dependencies, including the PostgreSQL driver. |
 
-If a new import is added to `dashboard.py`, it must be added to **both** files.
+If a new import is added to `dashboard.py`, ensure it is included in `requirements-dashboard.txt` and the root
+requirements file as appropriate.
 
 ---
 
@@ -777,13 +769,13 @@ Account-history collection requires the original username, so a reverse map is w
 > identifiability from the stored dataset; it is not a cryptographic privacy guarantee. Treat the database
 > as containing personal data.
 
-### 10.2 The Committed Database
+### 10.2 The Committed Legacy Corpus
 
-`.gitignore` excludes `data/*` but deliberately re-includes `data/influence.db`, so that the deployed
-dashboard has a database to read. Account identifiers in it are pseudonymised, but **raw post and comment
-text is not**. Committing this file therefore publishes that text to anyone who can read the repository.
-Keep the deployed application unlisted if that matters for your review context, and consider whether the
-database should be committed at all for a public release.
+`.gitignore` excludes `data/*` but deliberately re-includes `data/influence.db` as the legacy SQLite
+import source. The live application reads PostgreSQL, not this file. Account identifiers in the corpus
+are pseudonymised, but **raw post and comment text is not**. Committing it therefore publishes that text
+to anyone who can read the repository. Consider whether the corpus should be committed at all for a
+public release.
 
 ### 10.3 Interpretive Limits
 
@@ -802,7 +794,7 @@ database should be committed at all for a public release.
 
 ## 11. Known Limitations and Open Items
 
-Recorded here in the interest of methodological transparency; tracked in `progresslog.md`.
+Recorded here in the interest of methodological transparency; tracked in `docs/progresslog.md`.
 
 **Methodological**
 
@@ -815,7 +807,7 @@ Recorded here in the interest of methodological transparency; tracked in `progre
 2. **Unsupervised anomaly detection on the full benchmark feature set is not the reported benchmark
    result.** The supervised RandomForest is the final benchmark model. The Isolation Forest evaluation on
    the 40-feature Cresci set did not reproduce the ≥ 0.80 target — a documented finding, and the reason
-   the supervised model is used for validation. The ≈ 0.84 figure recorded in `progresslog.md` refers to
+   the supervised model is used for validation. The ≈ 0.84 figure recorded in `docs/progresslog.md` refers to
    the behavioural anomaly detector on its own smaller feature configuration and should be re-derived and
    cited from a captured metrics file rather than from the log.
 3. **No missing-value imputation for unresolved profiles.** Where profile enrichment never resolves,
@@ -825,30 +817,22 @@ Recorded here in the interest of methodological transparency; tracked in `progre
 
 **Configuration consistency**
 
-5. `config.py` defines `WEIGHTS` (four signals), but the pipeline uses `COMPOSITE_WEIGHTS` (five signals)
-   in `composite_score.py`. The five-signal weights documented in §3.4 are the ones that run;
-   `config.WEIGHTS` is not on the composite path and should be reconciled or removed.
-6. `reddit_isolation_forest.py` uses a module-level `contamination = 0.1`; `config.ISOLATION_FOREST`
+5. `reddit_isolation_forest.py` uses a module-level `contamination = 0.1`; `config.ISOLATION_FOREST`
    specifies `0.24`. The module value is what executes.
-7. `config.TIERS` states numeric bands `31–60` and `61–100`, but runtime tiering uses `≤ 30` for
+6. `config.TIERS` states numeric bands `31–60` and `61–100`, but runtime tiering uses `≤ 30` for
    `organic` and `> 60` **plus direct evidence** for `coordinated`. §3.5 documents the runtime behaviour.
-8. `db.py` overrides the imported `DB_PATH` with a hardcoded `data/influence.db`, so `INFLUENCE_DB_PATH`
-   does not take effect for `get_conn()` / `init_db()` even though `config.py` and `reset_db.py` honour it.
-   Do not rely on that override; `merge_databases.py` is affected when the master database is not at the
-   default path.
-9. `src/utils/anonymization.py` documents the intended pseudonymisation interface but is not imported
+7. `src/coordinated_influence_detector/utils/anonymization.py` documents the intended pseudonymisation interface but is not imported
    anywhere; `collector.py` uses an equivalent local implementation. The two should be consolidated.
-10. `reset_db.py` performs deletion at import time and removes only the `.db` file, not the WAL sidecars.
 
 **Data quality**
 
-11. Language classification is reliable only for English and Devanagari-script Nepali.
-12. VADER sentiment is English-only and returns `0.0` for Nepali text, which is indistinguishable from
+8. Language classification is reliable only for English and Devanagari-script Nepali.
+9. VADER sentiment is English-only and returns `0.0` for Nepali text, which is indistinguishable from
     genuinely neutral sentiment.
-13. `posts.edited` / `comments.edited` are always `0` — the upstream actor does not expose the field.
-14. `dataset_metadata.notes` records the primary actor for every row, so rows produced by the historical
+10. `posts.edited` / `comments.edited` are always `0` — the upstream actor does not expose the field.
+11. `dataset_metadata.notes` records the primary actor for every row, so rows produced by the historical
     search actor are attributed to the wrong actor.
-15. Historical comment collection is forced to zero regardless of the requested limit.
+12. Historical comment collection is forced to zero regardless of the requested limit.
 
 ---
 
@@ -858,27 +842,40 @@ Recorded here in the interest of methodological transparency; tracked in `progre
 pytest tests/
 ```
 
-The current suite covers the contamination-resolution helper in the benchmark's Isolation Forest
-evaluation, verifying that a measured bot fraction above 0.5 is clamped to scikit-learn's valid upper
-bound and that in-range values pass through unchanged. Coverage is intentionally narrow; the read-only
-diagnostic tools in `src/tools/` carry the majority of the project's verification burden, including four
-automated score/assessment consistency checks in `score_diagnostics.py`.
+The suite includes API response and health-check tests, PostgreSQL query-adapter tests, benchmark tests,
+and an opt-in live PostgreSQL integration test. To run the live test against a disposable database:
+
+```bash
+TEST_DATABASE_URL=postgresql://user:password@localhost:5434/test_db \
+  pytest tests/test_postgres_integration.py
+```
+
+Do not point `TEST_DATABASE_URL` at a database containing data you need; the integration test initializes
+and modifies its target schema.
 
 ---
 
 ## 13. Deployment
 
-The dashboard is deployable to Streamlit Community Cloud:
+Run the complete PostgreSQL, API and Streamlit stack with Docker Compose:
 
-| Setting | Value |
-|---|---|
-| Entry point | `src/dashboard.py` |
-| Python version | 3.13 |
-| Dependencies | resolved from `src/requirements.txt` (hard-pinned, dashboard-only) |
-| Data source | the committed `data/influence.db`, opened read-only |
-| Theme | `.streamlit/config.toml`, matched to the dashboard's own CSS variables |
+```bash
+cp .env.example .env
+# Edit .env and replace POSTGRES_PASSWORD and the password in DATABASE_URL.
+docker compose up --build
+```
 
-Review [§10.2](#102-the-committed-database) before deploying publicly.
+The services bind to loopback by default: PostgreSQL at `localhost:5434`, API at
+`http://localhost:8001` (docs at `/docs`), and Streamlit at `http://localhost:8502`. The `db-init` service
+creates or migrates the schema before the API and dashboard start. To import the legacy corpus, first
+start PostgreSQL with `docker compose up -d postgres`, activate the local Python environment, and run
+`python -m coordinated_influence_detector.tools.import_sqlite_database data/influence.db`; then start the full stack. Compose stores
+PostgreSQL data in a named volume. Use `docker compose down -v` only when you intentionally want to delete
+that persistent database volume.
+
+The image intentionally excludes `.env`, local data and outputs. Review [§10.2](#102-the-committed-legacy-corpus)
+before publishing the legacy corpus or exposing a deployment to the internet; the API does not implement
+authentication.
 
 ---
 
@@ -895,7 +892,7 @@ Analysis** — minor project.
 | Kaushal Adhikari |
 
 Development history, phase-by-phase status, design decisions and the reasoning behind each deliberate
-scope extension are recorded in [`progresslog.md`](progresslog.md).
+scope extension are recorded in [`docs/progresslog.md`](docs/progresslog.md).
 
 ### Scope Extensions Beyond the Original Proposal
 
