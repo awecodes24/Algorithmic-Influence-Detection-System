@@ -1,0 +1,11 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.account_map.json
+data/
+outputs/
+aids.zip
+tests/

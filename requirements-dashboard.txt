@@ -1,0 +1,31 @@
+# requirements-dashboard.txt -- OPTIONAL DASHBOARD-ONLY INSTALL
+#
+# This file lists the dashboard runtime dependencies without installing
+# the full collection, analysis, and benchmark pipeline.
+#
+#   requirements.txt    -- everything needed to COLLECT and ANALYSE
+#                           (collector.py, run_pipeline.py, benchmarks)
+#   this file            -- everything needed to VIEW the finished result
+#
+# Keep the root file as the source of truth for local pipeline work. If
+# you add an import to dashboard.py, add it here too so a standalone
+# dashboard install has all of its dependencies.
+#
+# Why the pipeline packages are deliberately absent:
+# dashboard.py and its local database helpers need streamlit, plotly,
+# pandas, numpy, networkx and psycopg. They do not import scikit-learn,
+# hdbscan, apify-client, langdetect, vaderSentiment or matplotlib.
+# Installing the root file solely for the dashboard also installs
+# pipeline-only packages the dashboard never executes.
+#
+# The UI package versions below are hard pins taken from `pip freeze` in
+# the .venv this dashboard has actually been run from, on Python 3.13.11.
+# psycopg uses a supported range so it can match the PostgreSQL runtime.
+
+streamlit==1.62.0
+plotly==6.9.0
+pandas==3.0.2
+numpy==2.4.4
+networkx==3.6.1
+psycopg[binary]>=3.2.0,<4
+-e .

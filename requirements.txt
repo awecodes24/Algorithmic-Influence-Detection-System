@@ -1,6 +1,6 @@
 # requirements.txt
 #
-# Derived by grepping every import across src/ and scripts/ (including
+# Derived by grepping every import across src/coordinated_influence_detector/ and scripts/ (including
 # imports nested inside functions, not just top-of-file ones -- a first
 # pass using only top-of-file imports missed langdetect and
 # vaderSentiment, both of which are imported inside collector.py's
@@ -46,8 +46,13 @@ langdetect>=1.0.9           # collector.py -- language classification (en/ne/mix
 vaderSentiment>=3.3.2       # collector.py -- sentiment compound score per post/comment
 
 # --- Dashboard -----------------------------------------------------------
-streamlit>=1.38.0           # src/dashboard.py
-plotly>=5.24.0               # src/dashboard.py -- interactive charts
+streamlit>=1.38.0           # src/coordinated_influence_detector/dashboard.py
+plotly>=5.24.0               # src/coordinated_influence_detector/dashboard.py -- interactive charts
 
-# --- Benchmark evaluation (Cresci-2017 / src/benchmarks/) ---------------
+# --- PostgreSQL API -------------------------------------------------------
+fastapi>=0.115.0,<0.116.0
+psycopg[binary]>=3.2.0,<4
+uvicorn[standard]>=0.34.0
+
+# --- Benchmark evaluation (Cresci-2017 / src/coordinated_influence_detector/benchmarks/) ---------------
 matplotlib==3.10.8          # ROC curve plots, confusion matrices

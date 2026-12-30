@@ -5,7 +5,7 @@
 # Streamlit renders itself -- sidebar, widgets, dataframes, select boxes.
 # Without a theme here those come up light and sit inside a dark page.
 # The values below mirror the CSS custom properties declared at the top
-# of src/dashboard.py so the two agree.
+# of src/coordinated_influence_detector/dashboard.py so the two agree.
 
 [theme]
 base = "dark"
