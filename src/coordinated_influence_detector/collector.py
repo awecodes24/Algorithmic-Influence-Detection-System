@@ -13,7 +13,7 @@ import logging
 import time
 import argparse
 from datetime import datetime, timezone, timedelta
-from coordinated_influence_detector.config import REDDIT_COLLECTION
+from coordinated_influence_detector.config import BASE_DIR, REDDIT_COLLECTION
 
 from dotenv import load_dotenv
 
@@ -69,7 +69,7 @@ def anonymize(username: str) -> str:
 
 ACCOUNT_MAP_PATH = os.getenv(
     "ACCOUNT_MAP_PATH",
-    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".account_map.json"),
+    str(BASE_DIR / ".account_map.json"),
 )
 
 
